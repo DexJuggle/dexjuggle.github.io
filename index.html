@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <title>DexJuggle — Learning Dexterous Bimanual Manipulation for Continuous Throwing and Catching</title>
+ <meta name="theme-color" content="#ffffff">
+ <meta name="description" content="Two robotic hands learn to throw and catch in simulation. Explore four real-world demonstrations, measured flight paths, and results from 40 trials with unseen objects.">
+ <link rel="canonical" href="https://dexjuggle.github.io/">
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="DexJuggle">
+ <meta property="og:url" content="https://dexjuggle.github.io/">
+ <meta property="og:title" content="DexJuggle · Continuous Throwing and Catching">
+ <meta property="og:description" content="Two dexterous hands, one policy trained in simulation. See how the robot averaged 14.25 consecutive exchanges across four unseen objects.">
+ <meta property="og:image" content="https://dexjuggle.github.io/assets/short.jpg">
+ <meta property="og:image:width" content="1920">
+ <meta property="og:image:height" content="1080">
+ <meta property="og:image:alt" content="DexJuggle — a yellow duck in flight between two robotic hands">
+ <meta name="twitter:card" content="summary_large_image">
+ <link rel="icon" type="image/svg+xml" href="assets/mark.svg">
+ <link rel="preload" as="image" href="assets/trials/duck.jpg">
+ <link rel="stylesheet" href="site.css">
+ <script defer src="motion.js"></script>
+ <script defer src="mesh.js"></script>
+ <script defer src="vendor/hls.light.min.js"></script>
+ <script defer src="site.js"></script>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.5Q5 2.3 7.3 3.5L21 11q1.7 1 0 2L7.3 20.5Q5 21.7 5 19.5Z"/></symbol>
+ <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+ <symbol id="chartIcon" viewBox="0 0 24 24"><path d="M3 3v17h18M8 15v-4m5 4V5m5 10V8" stroke-width="2.1"/></symbol>
+ <symbol id="focus" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3"/><path d="M9 8.4v7.2l7-3.6z" fill="currentColor" stroke-width="1.5"/></symbol>
+ <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.3" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+ <symbol id="traceIcon" viewBox="0 0 24 24"><path d="M2 18Q12-6 22 18" stroke-dasharray=".8 3.9" stroke-width="2.8"/><circle cx="16.2" cy="8.3" r="3" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+ <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
+ <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.39.97.1-.75.4-1.26.73-1.55-2.58-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.05 11.05 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+ <symbol id="model" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></symbol>
+ <symbol id="diagram" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="6" rx="1"/><rect x="14" y="15" width="8" height="6" rx="1"/><path d="M10 6h6a2 2 0 0 1 2 2v7M6 9v7a2 2 0 0 0 2 2h6"/></symbol>
+</defs>
+</svg>
+<a class="skip" href="#overview" data-zh="跳至正文">Skip to content</a>
+<header id="header"><div class="wrap headrow">
+ <div class="partners">
+  <a id="uni" href="https://www.hkust-gz.edu.cn/" target="_blank" rel="noopener noreferrer"><img width="566" height="108" src="assets/hkust-gz.png" alt="The Hong Kong University of Science and Technology (Guangzhou)"></a>
+  <i></i>
+  <a id="brain" href="https://www.brainco.cn/en-US" target="_blank" rel="noopener noreferrer"><img width="490" height="166" src="assets/brainco.webp" alt="BrainCo"></a>
+ </div>
+ <nav id="nav" aria-label="Main">
+  <a href="#overview" data-zh="概览" aria-current="location">Overview</a><a href="#method" data-zh="方法">Method</a><a href="#objects" data-zh="物体集">Objects</a><a href="#results" data-zh="实验结果">Results</a><a href="#resources" data-zh="资源">Resources</a>
+ </nav>
+ <div class="utilities">
+  <button id="lang"><svg><use href="#globe"/></svg><span lang="zh-CN">中文</span></button>
+  <button id="toggle" aria-expanded="false" aria-controls="nav" aria-label="Menu"><svg><use href="#menu"/></svg></button>
+ </div>
+</div></header>
+<main>
+<section id="overview" aria-labelledby="title">
+ <div class="wrap">
+  <div class="hero">
+   <div class="intro">
+    <h1 id="title" aria-label="DexJuggle"><svg aria-hidden="true" viewBox="0 0 146 55" class="arc">
+     <circle cx="8" cy="50" r="4.3" fill="#a6bcf3"/><circle cx="22" cy="33" r="5.6" fill="#7999ee"/><circle cx="43" cy="20" r="7.5" fill="#657fea"/><circle cx="70" cy="14" r="9.4" fill="#f69775"/><image href="assets/mark.svg" x="88" y="-1" width="46" height="42" transform="rotate(14 111 20)"/>
+    </svg>Dex<span>Juggle</span></h1>
+    <p class="title" data-zh="面向连续抛接的双手灵巧操作学习">Learning Dexterous Bimanual Manipulation for Continuous Throwing and Catching</p>
+    <p class="lede" data-zh="仅在仿真中训练的同一个策略，在四种未见物体的 40 次真机试验中，平均连续抛接 14.25 次。">One policy trained in simulation averaged <strong>14.25 consecutive exchanges</strong> in 40 real&#8209;world trials with four unseen objects.</p>
+    <div class="actions">
+     <button class="btn primary" data-film="full" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看视频">Watch video</span><small>2:30</small></button>
+     <a class="btn" href="#results"><svg><use href="#chartIcon"/></svg><span data-zh="实验结果">Results</span></a>
+     <a class="btn" href="https://github.com/DexJuggle" target="_blank" rel="noopener noreferrer"><svg><use href="#github"/></svg>GitHub</a>
+    </div>
+   </div>
+   <div class="stage" id="stage" role="group" aria-label="Real-world replay">
+    <div class="art">
+     <div class="grid"></div>
+     <video id="demo" muted playsinline loop preload="auto" src="assets/trials/duck.mp4" poster="assets/trials/duck.jpg"></video>
+     <canvas id="path" aria-hidden="true" width="2400" height="1620"></canvas>
+     <svg class="guides" viewBox="0 0 1200 810" aria-hidden="true"><path d="M33 146h29m-14.5-14.5v29M1138 146h29m-14.5-14.5v29M33 758h29m-14.5-14.5v29M1138 758h29m-14.5-14.5v29"/><path d="M47 390v136m1105-136v136" stroke-width="10" stroke-dasharray="1.5 15"/></svg>
+    </div>
+    <button id="closeup" data-film="full" data-start="130" aria-haspopup="dialog"><svg><use href="#focus"/></svg><span data-zh="慢动作特写">Catch close-up</span></button>
+    <div id="replayNotice" role="status" hidden>
+     <span data-zh="演示加载失败。">Replay unavailable.</span>
+     <button class="link" id="retryDemo" data-zh="重新加载">Retry</button>
+    </div>
+    <div class="transport">
+     <button data-player="demo" aria-label="Play"><svg><use href="#play"/></svg></button>
+     <input id="scrub" type="range" min="0" max="692" value="172" aria-label="Frame">
+     <button id="speed">0.5×</button>
+     <button id="trace" aria-pressed="true"><svg><use href="#traceIcon"/></svg><span data-zh="实测轨迹">Trace</span></button>
+     <button id="expandBtn" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
+    </div>
+   </div>
+  </div>
+  <div class="demo-head">
+   <h2 data-zh="真机演示">Real-world demos</h2>
+   <span data-zh="每种物体 10 次试验的均值">Mean exchanges over 10 trials per object</span>
+  </div>
+  <div class="choices" id="choices" role="group" aria-label="Choose a recording"></div>
+ </div>
+</section>
+<section id="method" class="section">
+ <div class="wrap">
+  <div class="kicker" data-zh="方法">Method</div>
+  <div class="heading"><h2 data-zh="每一次接住，都是下一抛的起点。">Each catch sets up the next throw.</h2>
+   <p data-zh="物体在空中通常只停留 0.4 秒。小鸭子在空中翻转，接它的手既要找准落点，又要为回抛留出合适的握姿。">A typical flight lasts just 0.4 seconds. As the duck tumbles, the receiving hand has to meet it with a grasp that also works for the return throw.</p>
+  </div>
+  <div class="method-layout">
+   <div id="steps"></div>
+   <div class="method-visual">
+    <div class="method-screen"><video id="methodClip" src="assets/catch.mp4" poster="assets/catch.jpg" muted loop playsinline preload="none"></video><button class="round" data-player="methodClip" aria-label="Play"><svg><use href="#play"/></svg></button></div>
+    <div class="caption"><span id="methodCaption"></span><button class="link" id="watchCatch" data-film="full" data-start="130" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看原片">Watch in film</span></button><button id="openFigure" aria-haspopup="dialog" class="link"><svg><use href="#diagram"/></svg><span data-zh="查看架构图">Architecture</span></button></div>
+   </div>
+  </div>
+  <dl class="specs">
+   <div><dt data-zh="双臂和双手总自由度">Across both arms and hands</dt><dd>56 <small>DoF</small></dd></div>
+   <div><dt data-zh="控制频率">Control rate</dt><dd>40 <small>Hz</small></dd></div>
+   <div><dt data-zh="固定深度相机">Fixed depth camera</dt><dd>1 <small>RGB-D</small></dd></div>
+   <div><dt data-zh="轨迹预测窗口">Forecast horizon</dt><dd>800 <small>ms</small></dd></div>
+  </dl>
+ </div>
+</section>
+<section id="objects" class="section">
+ <div class="wrap">
+  <div class="kicker" data-zh="仿真物体集">Simulation benchmark</div>
+  <div class="heading"><h2 data-zh="六种训练形状，四种留作测试。">Six shapes for training. Four held out.</h2>
+   <p data-zh="这些模型来自仿真代码。切换物体并拖动模型，从不同角度观察它的形状。真机使用了另外四种物体。">Explore the meshes used in simulation. Drag a model to inspect its shape from different angles. The real robot faced four different objects.</p>
+  </div>
+  <div class="bench">
+   <div class="viewer">
+    <div class="viewer-top"><h3 id="shapeName"></h3><button class="link" id="resetView" data-zh="重置视角">Reset view</button></div>
+    <canvas id="mesh" width="1000" height="570" tabindex="0" role="img" aria-label="Object mesh"></canvas>
+    <div class="viewer-info" aria-live="polite"><div><strong id="mass"></strong><span data-zh="标称质量">Nominal mass</span></div><div><strong id="dims"></strong><span data-zh="外形尺寸">Dimensions</span></div><a class="link" id="download" download><svg><use href="#model"/></svg> STL</a></div>
+   </div>
+   <div class="library">
+    <h3 data-zh="训练物体">Training objects</h3><div id="train" class="shapes" role="group"></div>
+    <h3 data-zh="测试物体">Held-out objects</h3><div id="test" class="shapes" role="group"></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="results" class="section">
+ <div class="wrap">
+  <div class="kicker" data-zh="实验结果">Results</div>
+  <h2 data-zh="双手能连续抛接多少次？">How many catches in a row?</h2>
+  <div class="settings" role="group" aria-label="Evaluation setting">
+   <button data-condition="0" data-zh="真机">Real world</button>
+   <button data-condition="1" data-zh="仿真 · 带噪声">Noisy simulation</button>
+   <button data-condition="2" data-zh="仿真 · 无噪声">Clean simulation</button>
+  </div>
+  <div class="results-layout">
+   <div class="insight"><p id="takeaway"></p><p id="detail"></p><button class="link" id="compare" aria-haspopup="dialog"><svg><use href="#diagram"/></svg><span id="compareText"></span></button></div>
+   <div class="chart" aria-live="polite">
+    <div class="chart-label"><span id="kind"></span><span data-zh="平均连续抛接次数">Mean consecutive exchanges</span></div>
+    <div id="bars"></div>
+   </div>
+  </div>
+  <div class="scope">
+   <h3 data-zh="实验范围">Scope of the experiments</h3>
+   <p data-zh="每次试验在固定工作空间内使用一个物体。手指遮挡相机时，策略可以预测物体位置，但还无法直接感知物体在指尖滑动。">The robot handles one object at a time in a fixed workspace. When the fingers block the camera, the policy can predict the object’s position, but it cannot directly sense slip at the fingertips.</p>
+  </div>
+ </div>
+</section>
+<section id="resources" class="section">
+ <div class="wrap">
+  <div class="kicker" data-zh="项目资源">Resources</div>
+  <h2 data-zh="深入了解 DexJuggle">Explore DexJuggle</h2>
+  <div class="resources-layout">
+   <button class="highlights" data-film="highlights" aria-haspopup="dialog">
+    <img src="assets/catch.jpg" alt="" width="1200" height="600" loading="lazy">
+    <span class="film-label"><svg><use href="#play"/></svg><span data-zh="精彩片段">Highlights</span><small data-zh="无声 · 0:50">Silent · 0:50</small></span>
+   </button>
+   <div class="resource-links">
+    <button class="res" data-film="full" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="项目视频">Project video</span><small data-zh="英文解说 · 2:30">Narrated · 2:30</small></button>
+    <button class="res" data-figure="pipeline" aria-haspopup="dialog"><svg><use href="#diagram"/></svg><span data-zh="两阶段训练流程">Training pipeline</span><small>DRF-PPO + ODWM</small></button>
+    <button class="res" data-figure="drf_ppo_results" aria-haspopup="dialog"><svg><use href="#chartIcon"/></svg><span data-zh="教师策略学习效率">Learning efficiency</span><small>DRF-PPO</small></button>
+    <button class="res" data-figure="odwm_forecast_results" aria-haspopup="dialog"><svg><use href="#chartIcon"/></svg><span data-zh="轨迹预测分析">Trajectory forecasts</span><small>ODWM</small></button>
+    <a class="res" href="https://github.com/DexJuggle" target="_blank" rel="noopener noreferrer"><svg><use href="#github"/></svg><span data-zh="GitHub 项目组织">GitHub organization</span><small>DexJuggle ↗</small></a>
+    <p class="release" data-zh="论文和训练代码暂未公开。">The paper and training code are not yet public.</p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+<footer class="wrap"><a href="#overview" class="logo">Dex<span>Juggle</span></a><a href="#overview" data-zh="返回顶部">Back to top</a></footer>
+<dialog id="modal" aria-labelledby="dialogTitle">
+ <div class="dialogbar"><h3 id="dialogTitle"></h3>
+  <div id="edits" role="group" aria-label="Video version">
+   <button data-edit="full" aria-controls="movie"><span data-zh="完整版">Full video</span> <small>2:30</small></button>
+   <button data-edit="highlights" aria-controls="movie"><span data-zh="精简版">Highlights</span> <small>0:50</small></button>
+  </div>
+  <button id="closeModal" class="round" aria-label="Close"><svg><use href="#close"/></svg></button></div>
+ <div id="filmView" hidden><video id="movie" data-playlist="assets/film/index.m3u8" controls playsinline preload="none"></video><p id="filmError" role="alert" hidden></p><p id="translation" lang="zh-CN" hidden></p><div id="chapters"></div></div>
+ <div id="figureView" hidden><img id="figure" alt=""><div class="figure-caption"><span id="figureDesc"></span><a id="figureFull" class="link" href="assets/pipeline.png" target="_blank" rel="noopener" data-zh="查看原图">Full size</a></div></div>
+ <div id="tableView" hidden><div class="scroll-table"><table><thead id="columns"></thead><tbody id="dataRows"></tbody></table></div><p id="tableNote"></p>
+  <a id="measurements" download class="link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span data-zh="下载表格 CSV">Download table as CSV</span></a>
+ </div>
+</dialog>
+</body>
+</html>
