@@ -23,6 +23,8 @@ The [interactive site](https://dexjuggle.github.io/) includes measured flight pa
 
 This repository hosts the static project website on GitHub Pages. The paper and training code are not yet public.
 
+See the [third-party notices](assets/THIRD_PARTY_NOTICES.md) for the provenance of the simulation objects, benchmark metadata and figures.
+
 To preview a local checkout, run `python3 -m http.server 8000` in the repository root and open [localhost](http://localhost:8000/). The full film uses HTTP Live Streaming.
 
 The object meshes include an [MIT license](assets/benchmark-LICENSE.txt). The video player uses [hls.js](vendor/hls.LICENSE.txt) under the [Apache License 2.0](vendor/Apache-2.0.txt). [Manrope](assets/fonts/manrope-OFL.txt) and [Inter](assets/fonts/inter-OFL.txt) are distributed under the SIL Open Font License.
