@@ -21,7 +21,7 @@ The [interactive site](https://dexjuggle.github.io/) includes measured flight pa
 
 ## About this repository
 
-This repository hosts the static project website on GitHub Pages. The paper and training code are not yet public.
+This repository hosts the static project website on GitHub Pages. The [DexJuggle simulation training code](https://github.com/JiajuYin/DexJuggle) requires repository access. The paper is not yet public.
 
 See the [third-party notices](assets/THIRD_PARTY_NOTICES.md) for the provenance of the simulation objects, benchmark metadata and figures.
 
