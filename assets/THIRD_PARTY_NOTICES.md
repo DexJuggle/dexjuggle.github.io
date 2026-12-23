@@ -4,7 +4,7 @@
 
 The following materials come from the RSS-handover project.
 
-- The ten STL files in [stl/](stl/) are the original `multi_beanbag_v1` benchmark objects, in millimeters. The website also embeds reoriented mesh geometry in [mesh.js](../mesh.js) for interactive viewing.
+- The ten STL files in [stl/](stl/) are high-resolution CAD display models of the ten `multi_beanbag_v1` benchmark objects (matching the paper figures), in millimeters. The website also embeds corresponding mesh geometry in [mesh.js](../mesh.js) for interactive viewing.
 - The benchmark entries in [motion.js](../motion.js) use the object manifest for names, masses, dimensions, collider counts and the training and test split.
 - The five figures are [objects](objects.png), [training pipeline](pipeline.png), [world model](odwm_arch.png), [training results](drf_ppo_results.png) and [forecasting results](odwm_forecast_results.png).
 
