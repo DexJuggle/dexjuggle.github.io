@@ -98,10 +98,10 @@ const recordings=[
   ['sphere','Sphere','球体',13.8,1.59,2.42,'#f46829','#fff5ef',5.7]
 ];
 const seek=$('#scrub'),speed=$('#speed'),path=$('#path'),ctx=path.getContext('2d');
-// All exports preserve the camera crop and frame sequence. Track coordinates
-// use the original 1200 × 810 measurement grid, including in expanded view.
+// Draw the flight path from original exposures only. The object mask follows
+// every frame of the stabilized 60 fps replay, on the same 1200 × 810 grid.
 ctx.setTransform(path.width/1200,0,0,path.height/810,0,0);
-let objectIndex=0,track=window.tracks[recordings[0][0]],rate=.5,showPath=true,frame=-1,dragging=false;
+let objectIndex=0,track=window.tracks[recordings[0][0]],rate=1,showPath=true,frame=-1,dragging=false;
 recordings.forEach((r,i)=>{
   const button=document.createElement('button');
   button.className='choice';
@@ -130,10 +130,11 @@ function recordingText(){
 function setRate(){
   hero.defaultPlaybackRate=hero.playbackRate=rate;
   speed.textContent=rate+'×';
+  $('#recordingRate').textContent=speed.textContent;
   label(speed,t('Playback speed ','播放速度 ')+speed.textContent);
-  speed.title=t('Change playback speed','切换播放速度');
+  speed.title=t('Change playback speed · Stabilized and interpolated to 60 fps','切换播放速度 · 真机录像经稳像、插帧至 60 帧/秒');
 }
-speed.onclick=()=>{rate=rate===1 ? .25 : rate===.25 ? .5 : 1;setRate()};
+speed.onclick=()=>{rate=rate===1 ? .5 : rate===.5 ? .25 : 1;setRate()};
 function beginRecording(i){
   $('#replayNotice').hidden=true;
   objectIndex=i;
@@ -174,29 +175,29 @@ function paint(f){
   if(!showPath)return;
   const range=track.flights.filter(([a])=>a<=f).pop();
   if(!range)return;
-  const [a,b]=range;
-  const alpha=Math.max(0,1-Math.max(0,f-b)/24);
+  const [a,b]=range,samples=track.sampleFrames[track.flights.indexOf(range)];
+  const alpha=Math.max(0,1-Math.max(0,f-b)/(track.fps*.4));
   if(alpha===0)return;
-  const color=recordings[objectIndex][6],points=track.points;
+  const color=['#ffb943','#78aeff','#ff6578','#ff9140'][objectIndex],points=track.points;
   const [cx,cy]=points[f];
   const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2)};
   ctx.save();
   ctx.globalAlpha=alpha;
-  ctx.strokeStyle=color;ctx.lineWidth=3.4;ctx.lineCap='round';
+  ctx.strokeStyle=color;ctx.lineWidth=2.8;ctx.lineCap='round';
   ctx.setLineDash([5,10]);
   ctx.beginPath();ctx.moveTo(...points[a]);
-  for(let i=a+1;i<b;i++){
-    const [x,y]=points[i],[u,v]=points[i+1];
+  for(let i=1;i<samples.length-1;i++){
+    const [x,y]=points[samples[i]],[u,v]=points[samples[i+1]];
     ctx.quadraticCurveTo(x,y,(x+u)/2,(y+v)/2);
   }
   ctx.lineTo(...points[b]);ctx.stroke();ctx.setLineDash([]);
-  ctx.fillStyle=color;ctx.lineWidth=2;ctx.strokeStyle='white';
-  for(let i=a;i<=b;i+=3){
-    circle(...points[i],i<=f?6.4:4.5);ctx.fill();ctx.stroke();
+  ctx.fillStyle=color;ctx.lineWidth=2;ctx.strokeStyle='#151820';
+  for(const i of samples){
+    circle(...points[i],i<=f?5.8:4);ctx.fill();ctx.stroke();
   }
   if(cx>0){
     ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=1;
-    circle(cx,cy,stage.dataset.id==='sphere'?54:68);ctx.fill();
+    circle(cx,cy,[76,86,76,54][objectIndex]);ctx.fill();
   }
   ctx.restore();
 }
@@ -227,7 +228,7 @@ $('#trace').onclick=()=>{
 const steps=[
  {file:'catch',title:['Catch and throw back','接住，再抛回'],
   text:['Watch the fingers close around the duck as the palm moves down. The same hand then swings up, opens its fingers and sends the duck back across. The two hands repeat this sequence with every exchange.','手掌顺势下移，手指合拢，握住翻转中的小鸭子。紧接着，同一只手向上摆动，张开手指把鸭子抛回去。另一只手接住后再重复这一动作。'],
-  caption:['Real robot · 0.25× with a freeze-frame at the catch.','真机慢放 · 0.25 倍速，接住时定格。']},
+  caption:['Real robot · 0.25× with enhanced catch detail.','真机 0.25 倍速 · 接鸭定格已增强']},
  {file:'roles',title:['Switch roles after each catch','每次接住后交换角色'],
   text:['In simulation, Dynamic Role-Factorized PPO (DRF-PPO) trains a teacher policy that sees the full state. After a catch, the hands swap throwing and catching modules. Each physical hand keeps credit for the actions that set up its next throw.','在仿真中，教师策略能访问完整状态。动态角色分解 PPO（DRF-PPO）在每次接住物体后切换双手的抛接模块，仍按同一只手追踪回报，让它学会为下一次抛出做好准备。'],
   caption:['The catcher becomes the thrower in simulation.','仿真中，接住物体的手随即负责抛出。']},
@@ -473,20 +474,27 @@ const films={
   },
   highlights:{
     file:'short',
-    chapters:[[0,'Opening','开场'],[6,'Catch','特写'],[10,'DRF-PPO','教师策略'],[16,'Vision','视觉'],
-              [21,'Tracking','跟踪'],[24,'Forecast','预测'],[27,'Hardware','真机'],[43,'Results','结果']],
+    chapters:[
+      [0, "Real robot", "真机"],
+      [10.4, "DexJuggle", "项目"],
+      [16, "Catch", "特写"],
+      [19.834, "DRF-PPO", "教师策略"],
+      [23.634, "Vision", "视觉"],
+      [27.134, "Correction", "位置校正"],
+      [30.334, "Forecast", "轨迹预测"],
+      [34.434, "Results", "结果"]
+    ],
     cues:[
-      [0.0,6.0,"DexJuggle · 面向连续抛接的双手灵巧操作学习"],
-      [6.0,10.0,"每次接住物体时的抓握姿态，决定了下一次如何出手。"],
-      [10.0,16.0,"教师策略通过 DRF-PPO 在仿真中训练。\n每次接住物体，双手便交换角色。"],
-      [16.0,21.0,"学生策略通过在线 DAgger 模仿教师策略，\n仅使用一台 RGB-D 相机和关节角度。"],
-      [21.0,24.0,"物体动力学世界模型（ODWM）\n利用相机观测校正位置估计。"],
-      [24.0,27.0,"模型预测未来 800 毫秒的轨迹，\n画面展示前 300 毫秒。"],
-      [27.0,31.0,"小鸭子 · 10 次试验平均连续抛接 13.3 次"],
-      [31.0,35.0,"四面体 · 10 次试验平均连续抛接 14.2 次"],
-      [35.0,39.0,"立方体 · 10 次试验平均连续抛接 15.7 次"],
-      [39.0,43.0,"球体 · 10 次试验平均连续抛接 13.8 次"],
-      [43.0,50.0,"四种未见物体，共 40 次试验，平均连续抛接 14.25 次。\n部署时没有在真机上微调。"]
+      [0, 3.3, "真机原速回放"],
+      [5.18, 10.1, "同一策略抛接四种未见物体，画面为 0.5 倍速回放。"],
+      [10.55, 13.25, "DexJuggle · 面向连续抛接的双手灵巧操作学习"],
+      [13.25, 15.85, "完整代码已开源。"],
+      [16.05, 19.78, "手指合拢接住小鸭，为下一次抛出做准备。"],
+      [19.87, 23.59, "通过 DRF-PPO 训练，双手学会在每次接住后交换角色。"],
+      [23.68, 27.08, "学生策略利用视觉和关节角度模仿教师策略。"],
+      [27.16, 30.3, "世界模型用新观测校正对小鸭位置的估计。"],
+      [30.34, 34.38, "模型预测小鸭的飞行轨迹，图中展示前 300 毫秒。"],
+      [34.48, 39.98, "四种未见物体，40 次真机试验，平均连续抛接 14.25 次。"]
     ]
   }
 };
@@ -580,7 +588,7 @@ function showFilm(which,start=0){
   $('#chapters').replaceChildren(...sequence.map(([at,en,cn])=>{
     const b=document.createElement('button');
     b.dataset.time=at;
-    b.innerHTML='<small>'+String(Math.floor(at/60)).padStart(2,'0')+':'+String(at%60).padStart(2,'0')+'</small>'+t(en,cn);
+    b.innerHTML='<small>'+String(Math.floor(at/60)).padStart(2,'0')+':'+String(Math.floor(at%60)).padStart(2,'0')+'</small>'+t(en,cn);
     b.onclick=()=>seekMovie(at);
     return b;
   }));
@@ -618,7 +626,7 @@ function language(){
   label($('.settings'),t('Evaluation setting','实验条件'));
   label($('#train'),t('Training objects','训练物体'));
   label($('#test'),t('Held-out objects','测试物体'));
-  $('#trace').title=t('Show the recorded object path, measured from the video','显示从真机录像逐帧提取的物体轨迹');
+  $('#trace').title=t('Show positions measured in the original camera frames','显示从原始真机录像实测的物体位置');
   label($('#trace'),$('#trace').title);
   recordingText();setRate();expand(isBig());showStep();showMesh();chart();loops.forEach(playerIcon);updateNav();
 }

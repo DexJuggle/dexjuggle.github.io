@@ -59,19 +59,34 @@ h1 span,.logo span{color:var(--orange)}
 .btn.primary:hover{background:#2e4270}
 .btn.primary svg{width:17px}
 .btn.primary small{font-size:.85em;font-weight:490;color:#d3ddf1;padding-left:10px;border-left:1px solid #ffffff4a;line-height:1}
-.stage{position:relative;margin:0 -5% 0 -1.5%;min-width:0}
-.art{position:relative;aspect-ratio:1200/810}
-.art>*{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.grid{inset:-10% -17%;width:134%;height:125%;background-image:radial-gradient(circle,#637ba542 1.1px,transparent 1.3px);background-size:21px 21px;mask-image:radial-gradient(ellipse 53% 56% at center,transparent 26%,#0008 67%,transparent 92%)}
-#demo{mix-blend-mode:multiply;mask-image:linear-gradient(transparent 0%,#0000 17%,black 28%,black 95%,transparent);-webkit-mask-image:linear-gradient(transparent 0%,#0000 17%,black 28%,black 95%,transparent)}
-.guides{color:#607fa569;stroke-width:2;stroke-linecap:butt}
-#stage[data-id=tetrahedron] #demo{mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
-#stage[data-id=duck] #demo{mask-image:linear-gradient(transparent 3%,#000 11%,#000 95%,transparent)}
-#stage[data-id=cube] #demo{mask-image:linear-gradient(transparent 10%,#000 18%,#000 95%,transparent);-webkit-mask-image:linear-gradient(transparent 10%,#000 18%,#000 95%,transparent)}
-#closeup{position:absolute;top:5%;right:5%;display:flex;align-items:center;gap:7px;min-height:36px;padding:5px 13px;border:1px solid #d4dfef;border-radius:50px;font-size:.84rem;letter-spacing:-.012em;font-weight:560;background:#ffffffde;color:#364a6d}
-#closeup svg{width:17px;height:17px;color:var(--rust)}
-#closeup:hover{background:white;border-color:#b1c1dc;transform:translateY(-2px)}
-.transport{gap:17px;width:74%;margin:14px auto 0;position:relative;justify-content:center}
+.stage{position:relative;margin:clamp(30px,3.2vw,52px) 0 0 5%;min-width:0}
+.art{position:relative;container-type:inline-size;aspect-ratio:1200/810;overflow:hidden;isolation:isolate;border-radius:clamp(16px,1.6vw,25px);background:#000;box-shadow:0 14px 30px -12px #12244b32}
+#demo,#path{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#demo{background:#000}
+.recording,#closeup{position:absolute;top:4%;display:flex;align-items:center;min-height:36px;color:#fff}
+.recording{left:4.5%;gap:.62em;font-size:clamp(.77rem,1.02vw,.96rem);font-weight:540;letter-spacing:-.015em;pointer-events:none}
+.recording:before{content:"";width:.53em;height:.53em;border-radius:50%;background:#ff6c3e}
+#recordingRate{font-variant-numeric:tabular-nums}
+#recordingRate:before{content:"/";font-weight:400;color:#aeb7c5;margin-right:.62em}
+#closeup{right:3.8%;gap:7px;padding:5px 13px;border:1px solid #ffffff4d;border-radius:50px;font-size:.84rem;letter-spacing:-.012em;font-weight:530;background:#18191ad6}
+#closeup svg{width:17px;height:17px;color:#ff835e}
+#closeup:hover{background:#2e3035;border-color:#ffffffab;transform:translateY(-1px)}
+#closeup:focus-visible{outline-color:#fff}
+#closeup .compact{display:none}
+/* Keep controls outside the measured flight envelope in narrow players. */
+@container (max-width:550px){
+ .art .recording{display:grid;grid-template-columns:auto auto;gap:1px .5em;line-height:1.24;left:4%}
+ #recordingRate{grid-column:2;text-align:left;color:#d3d8df}
+ #recordingRate:before,#closeup span:not(.compact){display:none}
+ #closeup .compact{display:inline}
+ .art #closeup{font-size:.76rem;padding:4px 9px;gap:5px}
+}
+@container (max-width:350px){
+ .art .recording{font-size:.7rem;gap:1px .37em}
+ .art #closeup{font-size:.69rem;padding:4px 7px;gap:4px}
+ .art #closeup svg{width:14px;height:14px}
+}
+.transport{gap:17px;width:96%;margin:10px auto 0;position:relative;justify-content:center}
 .transport button{height:44px;flex:none;gap:6px;justify-content:center;min-width:32px;font-size:.93rem;font-weight:550}
 .transport button:hover,.link:hover{color:var(--blue)}
 #speed{width:44px;font-variant-numeric:tabular-nums}
@@ -80,9 +95,13 @@ h1 span,.logo span{color:var(--orange)}
 #scrub{--progress:0%;appearance:none;-webkit-appearance:none;height:44px;min-width:0;flex:1;cursor:pointer;margin:0;background:linear-gradient(to right,var(--orange) var(--progress),#b8c7dc var(--progress)) center/100% 3px no-repeat}
 #scrub::-webkit-slider-thumb{appearance:none;width:11px;height:11px;border-radius:50%;background:var(--ink)}
 #scrub::-moz-range-thumb{border:none;width:11px;height:11px;border-radius:50%;background:var(--ink)}
-.stage.big{position:fixed;z-index:30;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0;background:radial-gradient(#e6efff,#fff);overflow:hidden}
-.stage.big .art{margin:0;width:min(100%,calc((100dvh - 88px)*1.4814))}
-.stage.big .transport{width:min(88%,680px)}
+.stage.big{position:fixed;z-index:30;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0;background:#000;overflow:hidden;color:white}
+.stage.big .art{box-shadow:none;border-radius:0;margin:0;width:min(100%,calc((100dvh - 88px)*1.4814))}
+.stage.big .transport{width:min(90%,840px)}
+.stage.big #trace[aria-pressed=false]{color:#d7dce7}
+.stage.big .transport button:hover{color:#ff895d}
+.stage.big #scrub::-webkit-slider-thumb{background:#fff}
+.stage.big #scrub::-moz-range-thumb{background:#fff}
 body:has(dialog[open],.stage.big){overflow:hidden}
 .demo-head{justify-content:space-between;gap:16px;align-items:baseline;margin-bottom:19px}
 .demo-head h2{font-size:clamp(1.32rem,1.65vw,1.62rem);letter-spacing:-.038em}
@@ -116,8 +135,7 @@ h3{font-size:1.28rem;letter-spacing:-.03em}
 .step p{padding:0 0 24px;font-size:1rem}
 .method-screen{position:relative;background:#dfe0e2;border-radius:18px;overflow:hidden;aspect-ratio:2/1}
 .method-screen video{height:100%;background:inherit;object-fit:cover}
-.method-screen:has([src$="catch.mp4"]){background:radial-gradient(ellipse at 50% 40%,#fff,#edf3ff);border:1px solid #dce6f4}
-#methodClip[src$="catch.mp4"]{mix-blend-mode:multiply}
+.method-screen:has([src$="catch.mp4"]){background:#000}
 .round{justify-content:center;border-radius:50%;width:43px;height:43px;background:#ffffffe6;border:1px solid var(--rule)}
 .round:hover{border-color:#a1aec5}
 .method-screen button{position:absolute;right:16px;bottom:16px}
@@ -177,8 +195,8 @@ dd small{font-size:.54em;letter-spacing:-.03em;font-weight:650}
 .scope h3{font-size:1.22rem;line-height:1.4}
 .scope p,.release{font-size:.97rem;line-height:1.6;color:var(--muted);text-wrap:pretty}
 .release{border-top:1px solid var(--rule);padding-top:15px;font-size:.9rem}
-.highlights{position:relative;display:block;background:radial-gradient(ellipse at 70% 30%,#fff,#eff4fd);border:1px solid #dce6f4;border-radius:19px;overflow:hidden;width:100%;isolation:isolate}
-.highlights img{width:100%;height:auto;aspect-ratio:1.64;object-fit:cover;mix-blend-mode:multiply;transition:transform .45s}
+.highlights{position:relative;display:block;background:#000;border:0;border-radius:19px;overflow:hidden;width:100%;isolation:isolate}
+.highlights img{width:100%;height:auto;aspect-ratio:1.64;object-fit:cover;transition:transform .45s}
 .highlights:hover img{transform:scale(1.035)}
 .film-label{position:absolute;left:5%;bottom:7%;display:flex;align-items:center;gap:10px;color:white;font-weight:600;font-size:.94rem;background:var(--ink);padding:12px 19px;border-radius:28px}
 .film-label svg{width:15px}
@@ -299,10 +317,11 @@ html[lang=zh-CN] .kicker{font-size:.93rem}
  .lede{display:none}
  .actions{justify-content:center;margin-top:23px}
  .btn,.btn.primary{padding-inline:15px;min-height:45px}
- .stage{margin:10px -5% 0}
+ .stage{margin:28px 0 0}
  .art{width:min(100%,545px);margin:auto}
- #closeup{top:3%;font-size:.78rem;padding:4px 10px;min-height:34px;gap:5px}
- .transport{width:88%;max-width:435px;gap:10px;margin:4px auto 0}
+ .recording,#closeup{top:3%;min-height:34px}
+ #closeup{font-size:.78rem;padding:4px 10px;min-height:34px;gap:5px}
+ .transport{width:98%;max-width:525px;gap:10px;margin:4px auto 0}
  .transport button{font-size:.875rem}
  #trace{gap:5px;padding-inline:10px}
  .demo-head{align-items:center;margin-bottom:14px}
@@ -372,7 +391,9 @@ html[lang=zh-CN] .kicker{font-size:.93rem}
  #chapters button{font-size:.73rem}
 }
 @media(max-width:450px){
- #closeup{top:1%;right:4%;font-size:.72rem;min-height:32px;padding-inline:8px}
+ .recording,#closeup{top:3%;min-height:32px}
+ .recording{font-size:.73rem}
+ #closeup{right:4%;font-size:.72rem;min-height:32px;padding-inline:8px}
  #closeup svg{width:15px}
  #method .caption{align-items:flex-start;gap:8px}
  #method .caption .link{min-height:20px}

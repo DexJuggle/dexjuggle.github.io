@@ -19,9 +19,11 @@ Across **40 real-world trials**, the same policy averaged **14.25 consecutive ex
 
 The [interactive site](https://dexjuggle.github.io/) includes measured flight paths, slow-motion replays, the simulation object library and results for each policy variant. Download results as CSV from either comparison table. [中文版](https://dexjuggle.github.io/?lang=zh)
 
+The four interactive replays are stabilized and interpolated to 60 fps for smoother playback. Flight path dots mark positions measured on the original camera exposures after stabilization. The catch close-up uses neighboring frames and super-resolution to enhance the still.
+
 ## About this repository
 
-This repository hosts the static project website on GitHub Pages. The [DexJuggle simulation training code](https://github.com/JiajuYin/DexJuggle) requires repository access. The paper is not yet public.
+This repository hosts the static project website on GitHub Pages. The [DexJuggle simulation training code](https://github.com/JiajuYin/DexJuggle) is open source on GitHub. The paper is not yet public.
 
 See the [third-party notices](assets/THIRD_PARTY_NOTICES.md) for the provenance of the simulation objects, benchmark metadata and figures.
 

@@ -37,7 +37,6 @@
  <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
  <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></symbol>
- <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4v3"/></symbol>
  <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.18c-3.23.7-3.91-1.37-3.91-1.37-.53-1.34-1.29-1.7-1.29-1.7-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.19 1.78 1.19 1.04 1.78 2.72 1.27 3.39.97.1-.75.4-1.26.73-1.55-2.58-.29-5.28-1.29-5.28-5.73 0-1.27.45-2.31 1.19-3.12-.12-.29-.52-1.48.12-3.08 0 0 .97-.31 3.19 1.19a11.05 11.05 0 0 1 5.8 0c2.22-1.5 3.19-1.19 3.19-1.19.64 1.6.24 2.79.12 3.08.74.81 1.19 1.85 1.19 3.12 0 4.46-2.72 5.43-5.3 5.72.42.36.79 1.07.79 2.16v3.2c0 .31.21.67.8.56A11.6 11.6 0 0 0 12 .7Z"/></symbol>
  <symbol id="model" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10"/></symbol>
  <symbol id="diagram" viewBox="0 0 24 24"><rect x="2" y="3" width="8" height="6" rx="1"/><rect x="14" y="15" width="8" height="6" rx="1"/><path d="M10 6h6a2 2 0 0 1 2 2v7M6 9v7a2 2 0 0 0 2 2h6"/></symbol>
@@ -69,27 +68,26 @@
     <p class="title" data-zh="面向连续抛接的双手灵巧操作学习">Learning Dexterous Bimanual Manipulation for Continuous Throwing and Catching</p>
     <p class="lede" data-zh="仅在仿真中训练的同一个策略，在四种未见物体的 40 次真机试验中，平均连续抛接 14.25 次。">One policy trained in simulation averaged <strong>14.25 consecutive exchanges</strong> in 40 real&#8209;world trials with four unseen objects.</p>
     <div class="actions">
-     <button class="btn primary" data-film="full" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看视频">Watch video</span><small>2:30</small></button>
+     <button class="btn primary" data-film="highlights" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看视频">Watch video</span><small>0:40</small></button>
      <a class="btn" href="#results"><svg><use href="#chartIcon"/></svg><span data-zh="实验结果">Results</span></a>
-     <a class="btn" href="https://github.com/JiajuYin/DexJuggle" target="_blank" rel="noopener noreferrer" aria-describedby="code-access"><svg aria-hidden="true"><use href="#lock"/></svg>GitHub</a>
+     <a class="btn" href="https://github.com/JiajuYin/DexJuggle" target="_blank" rel="noopener noreferrer" aria-describedby="code-access"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
     </div>
    </div>
    <div class="stage" id="stage" role="group" aria-label="Real-world replay">
     <div class="art">
-     <div class="grid"></div>
      <video id="demo" muted playsinline loop preload="auto" src="assets/trials/duck.mp4" poster="assets/trials/duck.jpg"></video>
      <canvas id="path" aria-hidden="true" width="2400" height="1620"></canvas>
-     <svg class="guides" viewBox="0 0 1200 810" aria-hidden="true"><path d="M33 146h29m-14.5-14.5v29M1138 146h29m-14.5-14.5v29M33 758h29m-14.5-14.5v29M1138 758h29m-14.5-14.5v29"/><path d="M47 390v136m1105-136v136" stroke-width="10" stroke-dasharray="1.5 15"/></svg>
+     <span class="recording" aria-hidden="true"><span data-zh="真机">Real robot</span><span id="recordingRate">1×</span></span>
+     <button id="closeup" data-film="highlights" data-start="16" aria-haspopup="dialog"><svg><use href="#focus"/></svg><span data-zh="慢动作特写">Catch close-up</span><span class="compact" data-zh="看特写">Close-up</span></button>
     </div>
-    <button id="closeup" data-film="full" data-start="130" aria-haspopup="dialog"><svg><use href="#focus"/></svg><span data-zh="慢动作特写">Catch close-up</span></button>
     <div id="replayNotice" role="status" hidden>
      <span data-zh="演示加载失败。">Replay unavailable.</span>
      <button class="link" id="retryDemo" data-zh="重新加载">Retry</button>
     </div>
     <div class="transport">
      <button data-player="demo" aria-label="Play"><svg><use href="#play"/></svg></button>
-     <input id="scrub" type="range" min="0" max="692" value="172" aria-label="Frame">
-     <button id="speed">0.5×</button>
+     <input id="scrub" type="range" min="0" max="635" value="240" aria-label="Frame">
+     <button id="speed">1×</button>
      <button id="trace" aria-pressed="true"><svg><use href="#traceIcon"/></svg><span data-zh="实测轨迹">Trace</span></button>
      <button id="expandBtn" aria-label="Full screen"><svg><use href="#expand"/></svg></button>
     </div>
@@ -112,7 +110,7 @@
    <div id="steps"></div>
    <div class="method-visual">
     <div class="method-screen"><video id="methodClip" src="assets/catch.mp4" poster="assets/catch.jpg" muted loop playsinline preload="none"></video><button class="round" data-player="methodClip" aria-label="Play"><svg><use href="#play"/></svg></button></div>
-    <div class="caption"><span id="methodCaption"></span><button class="link" id="watchCatch" data-film="full" data-start="130" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看原片">Watch in film</span></button><button id="openFigure" aria-haspopup="dialog" class="link"><svg><use href="#diagram"/></svg><span data-zh="查看架构图">Architecture</span></button></div>
+    <div class="caption"><span id="methodCaption"></span><button class="link" id="watchCatch" data-film="highlights" data-start="16" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看原片">Watch in film</span></button><button id="openFigure" aria-haspopup="dialog" class="link"><svg><use href="#diagram"/></svg><span data-zh="查看架构图">Architecture</span></button></div>
    </div>
   </div>
   <dl class="specs">
@@ -171,14 +169,14 @@
   <div class="resources-layout">
    <button class="highlights" data-film="highlights" aria-haspopup="dialog">
     <img src="assets/catch.jpg" alt="" width="1200" height="600" loading="lazy">
-    <span class="film-label"><svg><use href="#play"/></svg><span data-zh="精彩片段">Highlights</span><small data-zh="无声 · 0:50">Silent · 0:50</small></span>
+    <span class="film-label"><svg><use href="#play"/></svg><span data-zh="精彩片段">Highlights</span><small data-zh="配乐版 · 0:40">Music · 0:40</small></span>
    </button>
    <div class="resource-links">
     <button class="res" data-film="full" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="项目视频">Project video</span><small data-zh="英文解说 · 2:30">Narrated · 2:30</small></button>
     <button class="res" data-figure="pipeline" aria-haspopup="dialog"><svg><use href="#diagram"/></svg><span data-zh="两阶段训练流程">Training pipeline</span><small>DRF-PPO + ODWM</small></button>
     <button class="res" data-figure="drf_ppo_results" aria-haspopup="dialog"><svg><use href="#chartIcon"/></svg><span data-zh="教师策略学习效率">Learning efficiency</span><small>DRF-PPO</small></button>
     <button class="res" data-figure="odwm_forecast_results" aria-haspopup="dialog"><svg><use href="#chartIcon"/></svg><span data-zh="轨迹预测分析">Trajectory forecasts</span><small>ODWM</small></button>
-    <a class="res" href="https://github.com/JiajuYin/DexJuggle" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#github"/></svg><span data-zh="仿真训练代码">Simulation training code</span><small id="code-access" data-zh="需访问权限 ↗">Access required ↗</small></a>
+    <a class="res" href="https://github.com/JiajuYin/DexJuggle" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#github"/></svg><span data-zh="仿真训练代码">Simulation training code</span><small id="code-access" data-zh="已开源 ↗">Open source ↗</small></a>
     <p class="release" data-zh="论文暂未公开。">The paper is not yet public.</p>
    </div>
   </div>
@@ -190,7 +188,7 @@
  <div class="dialogbar"><h3 id="dialogTitle"></h3>
   <div id="edits" role="group" aria-label="Video version">
    <button data-edit="full" aria-controls="movie"><span data-zh="完整版">Full video</span> <small>2:30</small></button>
-   <button data-edit="highlights" aria-controls="movie"><span data-zh="精简版">Highlights</span> <small>0:50</small></button>
+   <button data-edit="highlights" aria-controls="movie"><span data-zh="精简版">Highlights</span> <small>0:40</small></button>
   </div>
   <button id="closeModal" class="round" aria-label="Close"><svg><use href="#close"/></svg></button></div>
  <div id="filmView" hidden><video id="movie" data-playlist="assets/film/index.m3u8" controls playsinline preload="none"></video><p id="filmError" role="alert" hidden></p><p id="translation" lang="zh-CN" hidden></p><div id="chapters"></div></div>
