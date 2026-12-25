@@ -5,13 +5,13 @@
  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
  <title>DexJuggle — Learning Dexterous Bimanual Manipulation for Continuous Throwing and Catching</title>
  <meta name="theme-color" content="#ffffff">
- <meta name="description" content="Two robotic hands learn to throw and catch in simulation. Explore four real-world demonstrations, measured flight paths, and results from 40 trials with unseen objects.">
+ <meta name="description" content="On unseen shapes in noisy RGB-D simulation, DexJuggle averaged 17.90 consecutive exchanges against 9.12 for the best baseline. On the robot, it averaged 14.25.">
  <link rel="canonical" href="https://dexjuggle.github.io/">
  <meta property="og:type" content="website">
  <meta property="og:site_name" content="DexJuggle">
  <meta property="og:url" content="https://dexjuggle.github.io/">
  <meta property="og:title" content="DexJuggle · Continuous Throwing and Catching">
- <meta property="og:description" content="Two dexterous hands, one policy trained in simulation. See how the robot averaged 14.25 consecutive exchanges across four unseen objects.">
+ <meta property="og:description" content="On unseen shapes in noisy RGB-D simulation, DexJuggle averaged 17.90 consecutive exchanges against 9.12 for the best baseline. On the robot, it averaged 14.25.">
  <meta property="og:image" content="https://dexjuggle.github.io/assets/short.jpg">
  <meta property="og:image:width" content="1920">
  <meta property="og:image:height" content="1080">
@@ -50,7 +50,7 @@
   <a id="brain" href="https://www.brainco.cn/en-US" target="_blank" rel="noopener noreferrer"><img width="490" height="166" src="assets/brainco.webp" alt="BrainCo"></a>
  </div>
  <nav id="nav" aria-label="Main">
-  <a href="#overview" data-zh="概览" aria-current="location">Overview</a><a href="#method" data-zh="方法">Method</a><a href="#objects" data-zh="物体集">Objects</a><a href="#results" data-zh="实验结果">Results</a><a href="#resources" data-zh="资源">Resources</a>
+  <a href="#overview" data-zh="概览" aria-current="location">Overview</a><a href="#results" data-zh="实验结果">Results</a><a href="#method" data-zh="方法">Method</a><a href="#objects" data-zh="物体集">Objects</a><a href="#resources" data-zh="资源">Resources</a>
  </nav>
  <div class="utilities">
   <button id="lang"><svg><use href="#globe"/></svg><span lang="zh-CN">中文</span></button>
@@ -66,10 +66,10 @@
      <circle cx="8" cy="50" r="4.3" fill="#a6bcf3"/><circle cx="22" cy="33" r="5.6" fill="#7999ee"/><circle cx="43" cy="20" r="7.5" fill="#657fea"/><circle cx="70" cy="14" r="9.4" fill="#f69775"/><image href="assets/mark.svg" x="88" y="-1" width="46" height="42" transform="rotate(14 111 20)"/>
     </svg>Dex<span>Juggle</span></h1>
     <p class="title" data-zh="面向连续抛接的双手灵巧操作学习">Learning Dexterous Bimanual Manipulation for Continuous Throwing and Catching</p>
-    <p class="lede" data-zh="仅在仿真中训练的同一个策略，在四种未见物体的 40 次真机试验中，平均连续抛接 14.25 次。">One policy trained in simulation averaged <strong>14.25 consecutive exchanges</strong> in 40 real&#8209;world trials with four unseen objects.</p>
+    <p class="lede"><span data-zh="面对四种未见物体，机器人平均连续抛接 <strong>14.25 次</strong>。">The robot averaged <strong>14.25 consecutive exchanges</strong> across four unseen objects.</span> <span data-zh="在带噪 RGB-D 仿真中，DexJuggle 在未见形状上的平均抛接次数达到最强基线的 <strong>1.96 倍</strong>。">On unseen shapes in noisy RGB-D simulation, DexJuggle averaged <strong>1.96×</strong> as many exchanges as the best baseline.</span></p>
     <div class="actions">
      <button class="btn primary" data-film="highlights" aria-haspopup="dialog"><svg><use href="#play"/></svg><span data-zh="观看视频">Watch video</span><small>0:40</small></button>
-     <a class="btn" href="#results"><svg><use href="#chartIcon"/></svg><span data-zh="实验结果">Results</span></a>
+     <a class="btn" href="#results" data-result="baselines"><svg><use href="#chartIcon"/></svg><span data-zh="基线对比">Compare</span></a>
      <a class="btn" href="https://github.com/JiajuYin/DexJuggle" target="_blank" rel="noopener noreferrer" aria-describedby="code-access"><svg aria-hidden="true"><use href="#github"/></svg>GitHub</a>
     </div>
    </div>
@@ -100,6 +100,34 @@
   <div class="choices" id="choices" role="group" aria-label="Choose a recording"></div>
  </div>
 </section>
+<section id="results" class="section" aria-labelledby="resultsTitle">
+ <div class="wrap">
+  <div class="kicker" data-zh="对比实验">Results</div>
+  <h2 id="resultsTitle" data-zh="DexJuggle 的优势在哪里？">How does DexJuggle compare?</h2>
+  <div class="settings" role="group" aria-label="Comparison">
+   <button data-condition="baselines" data-zh="基线对比">Baselines</button>
+   <button data-condition="odwm" data-zh="世界模型">World model</button>
+   <button data-condition="training" data-zh="训练效率">Training efficiency</button>
+   <button data-condition="robot" data-zh="真机消融">Robot ablations</button>
+  </div>
+  <div class="results-layout">
+   <div class="insight">
+    <div aria-live="polite" aria-atomic="true">
+     <p class="metric"><strong id="gain"></strong><span id="gainLabel"></span></p>
+     <p id="takeaway"></p>
+     <p id="detail"></p>
+    </div>
+    <button class="link" id="compare" aria-haspopup="dialog"><svg><use href="#diagram"/></svg><span id="compareText"></span></button>
+   </div>
+   <div class="chart">
+    <div class="chart-label"><h3 id="measure"></h3><span id="sample"></span></div>
+    <div id="bars" role="group" aria-labelledby="measure"></div>
+    <p id="hint"></p>
+   </div>
+  </div>
+  <p id="protocol"></p>
+ </div>
+</section>
 <section id="method" class="section">
  <div class="wrap">
   <div class="kicker" data-zh="方法">Method</div>
@@ -119,6 +147,10 @@
    <div><dt data-zh="固定深度相机">Fixed depth camera</dt><dd>1 <small>RGB-D</small></dd></div>
    <div><dt data-zh="轨迹预测窗口">Forecast horizon</dt><dd>800 <small>ms</small></dd></div>
   </dl>
+  <div class="scope">
+   <h3 data-zh="实验范围">Scope of the experiments</h3>
+   <p data-zh="每次试验在固定工作空间内使用一个物体。手指遮挡相机时，策略可以预测物体位置，但还无法直接感知物体在指尖滑动。">The robot handles one object at a time in a fixed workspace. When the fingers block the camera, the policy can predict the object’s position, but it cannot directly sense slip at the fingertips.</p>
+  </div>
  </div>
 </section>
 <section id="objects" class="section">
@@ -137,28 +169,6 @@
     <h3 data-zh="训练物体">Training objects</h3><div id="train" class="shapes" role="group"></div>
     <h3 data-zh="测试物体">Held-out objects</h3><div id="test" class="shapes" role="group"></div>
    </div>
-  </div>
- </div>
-</section>
-<section id="results" class="section">
- <div class="wrap">
-  <div class="kicker" data-zh="实验结果">Results</div>
-  <h2 data-zh="双手能连续抛接多少次？">How many catches in a row?</h2>
-  <div class="settings" role="group" aria-label="Evaluation setting">
-   <button data-condition="0" data-zh="真机">Real world</button>
-   <button data-condition="1" data-zh="仿真 · 带噪声">Noisy simulation</button>
-   <button data-condition="2" data-zh="仿真 · 无噪声">Clean simulation</button>
-  </div>
-  <div class="results-layout">
-   <div class="insight"><p id="takeaway"></p><p id="detail"></p><button class="link" id="compare" aria-haspopup="dialog"><svg><use href="#diagram"/></svg><span id="compareText"></span></button></div>
-   <div class="chart" aria-live="polite">
-    <div class="chart-label"><span id="kind"></span><span data-zh="平均连续抛接次数">Mean consecutive exchanges</span></div>
-    <div id="bars"></div>
-   </div>
-  </div>
-  <div class="scope">
-   <h3 data-zh="实验范围">Scope of the experiments</h3>
-   <p data-zh="每次试验在固定工作空间内使用一个物体。手指遮挡相机时，策略可以预测物体位置，但还无法直接感知物体在指尖滑动。">The robot handles one object at a time in a fixed workspace. When the fingers block the camera, the policy can predict the object’s position, but it cannot directly sense slip at the fingertips.</p>
   </div>
  </div>
 </section>

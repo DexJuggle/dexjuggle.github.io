@@ -8,6 +8,8 @@
 
 A catch puts the object in the hand that must throw it next. DexJuggle trains two hands to coordinate these exchanges in simulation. On the robot, a single RGB-D camera and joint encoders provide the observations for the policy.
 
+On four held-out shapes in [simulation](https://dexjuggle.github.io/#results), DexJuggle averaged **17.90 consecutive exchanges** with noisy RGB-D observations. Dynamic Handover, the strongest of four adapted baselines, averaged **9.12**. With exact positions, the same two policies averaged 24.96 and 24.13. All five student policies learned from the same teacher with the same observations and training budget.
+
 Across **40 real-world trials**, the same policy averaged **14.25 consecutive exchanges** with four objects it had never seen during training. Each trial started with one object in the left hand and ended at the first drop.
 
 | Object | Trials | Mean exchanges |
@@ -17,7 +19,7 @@ Across **40 real-world trials**, the same policy averaged **14.25 consecutive ex
 | Cube | 10 | 15.7 |
 | Sphere | 10 | 13.8 |
 
-The [interactive site](https://dexjuggle.github.io/) includes measured flight paths, slow-motion replays, the simulation object library and results for each policy variant. Download results as CSV from either comparison table. [中文版](https://dexjuggle.github.io/?lang=zh)
+The [interactive site](https://dexjuggle.github.io/) includes measured flight paths, slow-motion replays, the simulation object library and results for each policy variant. Compare the [world model variants](https://dexjuggle.github.io/?result=odwm#results), [teacher training efficiency](https://dexjuggle.github.io/?result=training#results) and [real-world ablations](https://dexjuggle.github.io/?result=robot#results). The tables include CSV downloads. [中文版](https://dexjuggle.github.io/?lang=zh)
 
 The four interactive replays are stabilized and interpolated to 60 fps for smoother playback. Flight path dots mark positions measured on the original camera exposures after stabilization. The catch close-up uses neighboring frames and super-resolution to enhance the still.
 

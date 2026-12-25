@@ -226,16 +226,16 @@ $('#trace').onclick=()=>{
 };
 
 const steps=[
- {file:'catch',title:['Catch and throw back','接住，再抛回'],
+ {file:'catch',result:'baselines',link:['Compare the four baselines','与四种基线对比'],title:['Catch and throw back','接住，再抛回'],
   text:['Watch the fingers close around the duck as the palm moves down. The same hand then swings up, opens its fingers and sends the duck back across. The two hands repeat this sequence with every exchange.','手掌顺势下移，手指合拢，握住翻转中的小鸭子。紧接着，同一只手向上摆动，张开手指把鸭子抛回去。另一只手接住后再重复这一动作。'],
   caption:['Real robot · 0.25× with enhanced catch detail.','真机 0.25 倍速 · 接鸭定格已增强']},
- {file:'roles',title:['Switch roles after each catch','每次接住后交换角色'],
-  text:['In simulation, Dynamic Role-Factorized PPO (DRF-PPO) trains a teacher policy that sees the full state. After a catch, the hands swap throwing and catching modules. Each physical hand keeps credit for the actions that set up its next throw.','在仿真中，教师策略能访问完整状态。动态角色分解 PPO（DRF-PPO）在每次接住物体后切换双手的抛接模块，仍按同一只手追踪回报，让它学会为下一次抛出做好准备。'],
+ {file:'roles',result:'training',link:['Compare training efficiency','比较训练效率'],title:['Switch roles after each catch','每次接住后交换角色'],
+  text:['In simulation, Dynamic Role-Factorized PPO (DRF-PPO) trains a teacher policy that sees the full state. After a catch, each hand switches between its own throwing and catching modules. Each physical hand keeps credit for the actions that set up its next throw.','在仿真中，教师策略能访问完整状态。动态角色分解 PPO（DRF-PPO）让每只手在接住物体后切换各自的抛掷和接取模块，仍按同一只手追踪回报，让它学会为下一次抛出做好准备。'],
   caption:['The catcher becomes the thrower in simulation.','仿真中，接住物体的手随即负责抛出。']},
- {file:'tracking',title:['Predict the flight','预测飞行轨迹'],
+ {file:'tracking',result:'odwm',link:['Test each world model component','查看世界模型消融实验'],title:['Predict the flight','预测飞行轨迹'],
   text:['The Object Dynamics World Model (ODWM) estimates the object’s 3D position and forecasts 32 steps ahead. Each new RGB-D observation corrects its estimate. When fingers block the camera, the model continues tracking using the dynamics it learned.','物体动力学世界模型（ODWM）估计物体的三维位置，并预测未来 32 步的轨迹。每次收到 RGB-D 观测时，模型都会校正估计。手指遮挡相机时，模型根据学到的动力学继续推算。'],
   caption:['Position correction and the first 300 ms of the forecast.','位置校正及 800 毫秒预测窗口中的前 300 毫秒。']},
- {file:'vision',title:['Transfer to the robot','从仿真迁移到真机'],
+ {file:'vision',result:'robot',link:['Compare policies on the robot','对比真机表现'],title:['Transfer to the robot','从仿真迁移到真机'],
   text:['A vision-based student policy learns from the teacher through online DAgger. On the robot, a fixed RealSense D435i camera tracks the object. The policy uses the estimated position, forecast and joint angles to control two Tianji arms and two Revo 3 hands without further training.','视觉学生策略通过在线 DAgger 模仿教师策略。真机使用一台固定的 RealSense D435i 相机跟踪物体。策略结合位置估计、预测轨迹和关节角度控制两条天机机械臂和两只 Revo 3 灵巧手，无需真机微调。'],
   caption:['RGB-D camera and joint angles during a throw.','抛接时的 RGB-D 相机画面和关节角度。']}
 ];
@@ -243,7 +243,7 @@ let step=0;
 steps.forEach((s,i)=>{
  const d=document.createElement('div');
  d.className='step';
- d.innerHTML='<button aria-controls="step'+i+'"></button><p id="step'+i+'"></p>';
+ d.innerHTML='<button aria-controls="step'+i+'"></button><div id="step'+i+'"><p></p><a href="#results" class="link" data-result="'+s.result+'"><svg aria-hidden="true"><use href="#chartIcon"/></svg><span></span></a></div>';
  d.firstChild.onclick=()=>{step=i;showStep()};
  $('#steps').append(d);
 });
@@ -253,7 +253,8 @@ function showStep(){
     btn.textContent=t(...steps[i].title);
     btn.setAttribute('aria-expanded',step===i);
     btn.setAttribute('aria-disabled',step===i);
-    desc.textContent=t(...steps[i].text);
+    desc.querySelector('p').textContent=t(...steps[i].text);
+    desc.querySelector('span').textContent=t(...steps[i].link);
     desc.hidden=i!==step;
   });
   const s=steps[step],file='assets/'+s.file;
@@ -332,43 +333,148 @@ mesh.onkeydown=e=>{
 $('#resetView').onclick=reset;
 
 
-// Simulation reports mean and standard deviation over three seeds on the held-out set.
-// Pairs for each method: clean train, clean held-out, noisy train, noisy held-out.
+// Simulation scores are [mean, SD] across three seeds, in this order:
+// clean training, clean held-out, noisy training, noisy held-out (Tables I and II).
+const full=['DexJuggle',[25.58,.72],[24.96,1.10],[19.19,.55],[17.90,.63]];
 const sim=[
- ['DexJuggle',[25.58,.72],[24.96,1.10],[19.19,.55],[17.90,.63]],
+ full,
  ['Dynamic Handover',[25.09,1.52],[24.13,.40],[9.29,.70],[9.12,.72]],
  ['Ballistic RANSAC',[19.98,.77],[18.65,.93],[9.12,1.57],[8.61,.92]],
- ['Modular LSTM',[23.02,.44],[23.27,.67],[7.36,.67],[6.68,.68]],
- ['Catch It!',[19.50,1.40],[17.94,.77],[7.33,.74],[6.74,.44]]
+ ['Catch It!',[19.50,1.40],[17.94,.77],[7.33,.74],[6.74,.44]],
+ ['Modular LSTM',[23.02,.44],[23.27,.67],[7.36,.67],[6.68,.68]]
 ];
+const variants=[
+ full,
+ ['Without forecasting',[21.63,.70],[18.40,.51],[13.73,1.17],[12.58,.45]],
+ ['Without predictor–corrector',[24.49,.29],[24.01,1.47],[12.99,.83],[11.14,.56]],
+ ['Without both',[20.44,1.20],[18.11,.97],[9.27,.60],[7.74,.72]]
+];
+const variantName=i=>t(variants[i][0],['DexJuggle','移除轨迹预测','移除预测校正','同时移除两者'][i]);
+const baselineNotes=[
+ null,
+ ['Dynamic Handover estimates a catch point from 20 frames. DexJuggle updates its estimate of the object’s position with each observation and predicts the next 32 positions.','Dynamic Handover 用 20 帧观测估计接球点。DexJuggle 用每次新观测修正物体位置，并向前预测 32 步轨迹。'],
+ ['Ballistic RANSAC fits a parabola to the observations. DexJuggle learns the object dynamics and keeps tracking through gaps in the camera feed.','Ballistic RANSAC 用观测拟合抛物线。DexJuggle 学习物体动力学，在相机丢帧时仍能推算物体的位置。'],
+ ['Catch It! maps eight frames to arm and hand commands. DexJuggle explicitly estimates the current position and predicts the flight path.','Catch It! 根据 8 帧观测控制手臂和手。DexJuggle 显式估计物体的当前位置，并预测接下来的飞行轨迹。'],
+ ['Modular LSTM estimates the object state and prediction quality to guide the arm and hand. DexJuggle supplies the policy with a forecast of 32 future positions.','Modular LSTM 估计物体状态与预测质量，用于控制手臂和灵巧手。DexJuggle 为控制策略提供未来 32 步的物体位置。']
+];
+const variantNotes=[
+ null,
+ ['This variant still estimates the current position. The full model also predicts a trajectory over an 800 ms horizon so the hand can prepare for contact.','该版本仍估计物体的当前位置。完整模型还用 800 毫秒的预测窗口推算轨迹，帮助接球手提前调整姿态。'],
+ ['A recurrent network reuses the last visible position during occlusion. The full world model predicts motion through the gap and corrects its estimate when the object reappears.','该版本用时序网络代替预测校正模块，遮挡期间沿用最后一次可见的位置。完整模型会继续推算运动，并在物体重新可见时校正估计。'],
+ ['This variant uses only the observed centroid. The full world model combines position correction with a 32-step trajectory forecast.','该版本仅使用当前观测到的物体中心。完整的世界模型结合位置预测校正与未来 32 步轨迹预测。']
+];
+// Table IV. [exchanges, position error (cm), 100 ms forecast error (cm)].
+// The full policy's measurements also appear alongside the replay controls.
+const robotData={
+ duck:       [[8.4,2.91,null],[9.2,4.13,3.80],[5.5,3.92,null]],
+ tetrahedron:[[8.1,2.81,null],[10.1,3.48,6.09],[3.1,3.65,null]],
+ cube:       [[10.7,3.52,null],[10.1,4.01,3.92],[8.3,3.89,null]],
+ sphere:     [[8.9,2.84,null],[9.8,4.28,4.94],[4.4,3.94,null]]
+};
+const robot=recordings.map(([id,en,cn,...data])=>({en,cn,scores:[data.slice(0,3),...robotData[id]]}));
+// Each mean covers 40 trials. Preserve increments of 1/40 for differences too.
+const robotMean=i=>robot.reduce((sum,obj)=>sum+Math.round(obj.scores[i][0]*10),0)/(10*robot.length);
+const robotScore=value=>value.toFixed(3).replace(/0$/,'');
+// Section IV-D reports relative reductions in steps, not baseline wall-clock times.
+const savings=[['Shared-MLP PPO',29.3],['MAPPO',40.4],['MAT',50.3]];
 const fmt=pair=>pair[0].toFixed(2)+' ± '+pair[1].toFixed(2);
-const conditions=[
- {title:['The same policy averaged <strong>14.25 exchanges</strong> on the robot without fine-tuning.','同一个策略无需真机微调，平均连续抛接 <strong>14.25 次</strong>。'],
-  text:['A throw followed by a successful catch counts as one exchange. Each trial ends at the first drop. We tested each policy variant 10 times per object, for 40 trials per variant.','抛出并成功接住一次计为一次抛接，首次掉落时试验结束。每种策略在每个物体上测试 10 次，共 40 次。']},
- {title:['On unseen shapes with RGB-D noise, DexJuggle averaged <strong>17.90 exchanges</strong>. Dynamic Handover averaged 9.12.','在带噪声的 RGB-D 观测下，DexJuggle 在未见形状上平均连续抛接 <strong>17.90 次</strong>，Dynamic Handover 为 9.12 次。'],
-  text:['We simulated camera delay, calibration bias, jitter, outliers and missing frames. Values are means ± one standard deviation over three seeds on four held-out shapes.','仿真模拟了相机延迟、标定偏差、抖动、离群点与丢帧。结果为四种未见形状上三个随机种子的均值 ± 一个标准差。']},
- {title:['With exact positions, the gap between the top two methods narrowed to <strong>0.83 exchanges</strong>.','在物体位置准确可见时，前两种方法的平均抛接次数仅相差 <strong>0.83 次</strong>。'],
-  text:['The same four simulated shapes are fully visible, with no observation noise or delay. Values are means ± one standard deviation over three seeds.','相同的四种仿真形状始终可见，观测无噪声或延迟。结果为三个随机种子的均值 ± 一个标准差。']}
-];
-let condition=0;
-function chart(){
-  all('[data-condition]').forEach((el,i)=>pressed(el,i===condition));
-  $('#takeaway').innerHTML=t(...conditions[condition].title);
-  $('#detail').textContent=t(...conditions[condition].text);
-  $('#kind').textContent=condition?t('Method','方法'):t('Policy variant','策略版本');
-  $('#compareText').textContent=condition?t('All simulation results','完整仿真结果'):t('Errors by object','各物体的运动估计误差');
-  const idx=condition===1?4:2;
-  const rows=condition?sim.map(row=>[row[0],...row[idx]]).sort((a,b)=>b[1]-a[1]):[
-   ['DexJuggle',14.25],[t('Without predictor–corrector','移除预测校正机制'),9.80],[t('Without trajectory forecast','移除轨迹预测'),9.03],[t('Without both','两者均移除'),5.33]];
-  $('#bars').replaceChildren(...rows.map(([name,mean,sd])=>{
-    const el=document.createElement('div');
-    el.className='bar';
-    el.style.setProperty('--size',mean/(condition?26:16)*100+'%');
-    el.innerHTML='<div><span>'+name+'</span><b>'+mean.toFixed(2)+(sd?'<small> ± '+sd.toFixed(2)+'</small>':'')+'</b></div><i aria-hidden="true"></i>';
-    return el;
-  }));
+const settings=all('.settings [data-condition]');
+const defaults={baselines:1,odwm:2,training:0,robot:2};
+let condition=settings.some(b=>b.dataset.condition===params.get('result'))?params.get('result'):'baselines';
+let opponent=defaults[condition];
+function insight(){
+  const training=condition==='training',real=condition==='robot',benchmark=condition==='baselines';
+  const data=benchmark?sim:variants;
+  let gain,caption,summary,description;
+  if(training){
+    gain=Math.round(savings[0][1])+'–'+Math.round(savings[2][1])+'%';
+    caption=t('fewer environment steps','达标所需步数降幅');
+    summary=t('DRF-PPO reaches the training target in 481.6 ± 27.3 million environment steps.','DRF-PPO 平均用 4.816 ± 0.273 亿个环境步达到训练目标。');
+    description=t('The advantage appears when the hands start switching roles. The first lesson with a return throw takes 72.4 million steps for DRF-PPO, 100.1 million for Shared-MLP PPO and 124.7 million for MAPPO.','当双手开始交换抛接角色，训练效率的差异就显现出来。在首次要求回抛的课程中，DRF-PPO 用了 7,240 万步，Shared-MLP PPO 和 MAPPO 分别用了 10,010 万步和 12,470 万步。');
+  }else if(real){
+    const diff=robotMean(0)-robotMean(opponent);
+    gain='+'+robotScore(diff);
+    caption=t('more exchanges on the robot','真机平均抛接次数增量');
+    const ours=robotScore(robotMean(0)),other=robotScore(robotMean(opponent));
+    summary=t('The full policy averages '+ours+' exchanges. '+variantName(opponent)+', it averages '+other+'.','完整策略平均连续抛接 '+ours+' 次。'+variantName(opponent)+'后，平均为 '+other+' 次。');
+    description=t('On every object, the full policy completes at least four more exchanges on average than the best ablation for that object.','对每种物体，选出表现最好的消融版本作对照。完整策略在四种物体上平均都能多接至少 4 次。');
+  }else{
+    const row=data[opponent],clean=(full[2][0]-row[2][0]).toFixed(2),noisy=(full[4][0]-row[4][0]).toFixed(2);
+    gain=(full[4][0]/row[4][0]).toFixed(2)+'×';
+    caption=benchmark
+      ? t('Noisy RGB-D simulation\nvs. '+row[0],'带噪 RGB-D 仿真\n对比 '+row[0])
+      : t('Noisy RGB-D simulation\nFull vs. ablated model','带噪 RGB-D 仿真\n对比「'+variantName(opponent)+'」');
+    const ref=benchmark?row[0]:['','trajectory forecasting','the predictor–corrector','both components'][opponent];
+    const other=benchmark?row[0]:variantName(opponent);
+    summary=benchmark
+      ? t('DexJuggle leads '+ref+(opponent===1?', the strongest baseline,':'')+' by '+clean+' exchanges with exact positions. With camera noise, the gap grows to '+noisy+'.',
+          '物体位置准确可见时，DexJuggle 比'+(opponent===1?'最强基线':'')+' '+other+' 平均多接 '+clean+' 次。加入相机噪声后，差距扩大到 '+noisy+' 次。')
+      : t('Removing '+ref+' costs '+clean+' exchanges with exact positions and '+noisy+' with noisy RGB-D input.',
+          other+'后，无噪声时平均少接 '+clean+' 次，带噪时少接 '+noisy+' 次。');
+    description=t(...(benchmark?baselineNotes:variantNotes)[opponent]);
+  }
+  $('#gain').textContent=gain;
+  $('.metric').classList.toggle('ratio',!training&&!real);
+  $('#gainLabel').textContent=caption;
+  $('#takeaway').textContent=summary;
+  $('#detail').textContent=description;
 }
-all('[data-condition]').forEach((b,i)=>b.onclick=()=>{condition=i;chart()});
+function chart(){
+  const training=condition==='training',real=condition==='robot',benchmark=condition==='baselines';
+  const data=benchmark?sim:variants;
+  settings.forEach(el=>pressed(el,el.dataset.condition===condition));
+  $('#measure').textContent=training?t('Steps saved by DRF-PPO','DRF-PPO 节省的环境步数'):t('Mean consecutive exchanges','平均连续抛接次数');
+  $('#sample').textContent=training?t('3 seeds','3 个随机种子'):real?t('40 trials per policy','每种策略 40 次试验'):t('Simulation · 4 unseen shapes · 3 seeds','仿真 · 4 种未见形状 · 3 个随机种子');
+  $('#compareText').textContent=training?t('View learning curves','查看训练曲线'):real?t('Results by object','逐物体实验数据'):benchmark?t('Full baseline table','完整基线数据'):t('Full ablation table','完整消融数据');
+  const headings=training?t(['Training baseline','Fewer steps'],['训练基线','环境步数降幅']):
+      real?t(['Policy variant','Real robot'],['策略版本','真机']):
+      [benchmark?t('Student policy','学生策略'):t('World model (ODWM)','世界模型（ODWM）'),t('Noisy RGB-D','带噪观测'),t('Clean','无噪声')];
+  const bars=$('#bars');
+  bars.classList.toggle('single',training||real);
+  bars.innerHTML='<div class="bar labels">'+headings.map(h=>'<span>'+h+'</span>').join('')+'</div>';
+  const order=real?[0,2,1,3]:(training?savings:data).map((_,i)=>i);
+  for(const i of order){
+    const selectable=!training&&i!==0;
+    const row=document.createElement(selectable?'label':'div');
+    row.className=training?'bar saving':i?'bar':'bar ours';
+    const name=training?savings[i][0]:benchmark?sim[i][0]:variantName(i);
+    const values=training?[savings[i][1]]:real?[robotMean(i)]:[data[i][4][0],data[i][2][0]];
+    const title=document.createElement('span');
+    if(selectable){
+      const radio=document.createElement('input');
+      radio.type='radio';radio.name='comparison';radio.checked=opponent===i;
+      radio.onchange=()=>{opponent=i;insight()};
+      title.append(radio);
+    }
+    title.append(name);
+    row.append(title);
+    values.forEach((n,j)=>{
+      const cell=document.createElement('span');
+      cell.className='reading';
+      cell.style.setProperty('--size',n/(training?60:real?16:26)*100+'%');
+      cell.innerHTML='<i aria-hidden="true"></i><b><span class="sr-only">'+headings[j+1]+' </span>'+(training?n.toFixed(1)+'%':real?robotScore(n):n.toFixed(2))+'</b>';
+      row.append(cell);
+    });
+    bars.append(row);
+  }
+  $('#hint').textContent=training?t('Each bar compares the steps needed to reach the same training target.','每行表示相对该训练基线，DRF-PPO 达标所需环境步数的降幅。'):
+     benchmark?t('Select a baseline to compare with DexJuggle.','选择一行，查看与该基线的对比。'):t('Select a variant to compare with the full policy.','选择一个消融版本，与完整策略对比。');
+  $('#protocol').textContent=training?t('The target is 30 or more exchanges in at least 70% of 8,192 final-stage episodes. All methods use the same rewards, observations, action space and curriculum.','达标条件为最后阶段连续 8,192 个回合中，至少 70% 完成 30 次或更多连续抛接。各方法使用相同的奖励、观测、动作空间和训练课程。'):
+    real?t('Each policy runs 10 trials on each of four unseen objects without fine-tuning. One throw and successful catch counts as one exchange. A trial ends at the first drop.','每种策略都未经真机微调，在 4 种未见物体上各测试 10 次。抛出并成功接住计 1 次，首次掉落即结束试验。'):
+    (benchmark?t('We adapted four baselines to this task. All five policies use the same DRF-PPO teacher, observations and training budget. ','将四种基线适配到同一双手抛接任务后，五种学生策略使用相同的 DRF-PPO 教师策略、观测和训练预算。'):t('All four variants use the same proprioceptive encoders, action heads and training budget. ','各版本的本体感知编码器、动作输出头和训练预算保持一致。'))+
+    t('Noisy RGB-D includes camera delay, calibration bias, jitter, outliers and missing frames.','带噪仿真模拟了相机延迟、标定偏差、抖动、离群点和丢帧。');
+  insight();
+}
+function selectResult(key){
+  condition=key;
+  opponent=defaults[key];
+  shareState('result',key==='baselines'?null:key);
+  chart();
+}
+settings.forEach(b=>b.onclick=()=>{if(condition!==b.dataset.condition)selectResult(b.dataset.condition)});
+all('[data-result]').forEach(a=>a.onclick=event=>{
+  if(!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey)selectResult(a.dataset.result);
+});
 
 function openModal(view,title){
   dialog.dataset.view=view;
@@ -404,25 +510,31 @@ function openFigure(id){
 }
 all('[data-figure]').forEach(b=>b.onclick=()=>openFigure(b.dataset.figure));
 $('#compare').onclick=()=>{
- const simulated=condition>0;
- const heading=simulated?t(['Method','Clean · Seen','Clean · Unseen','Noisy · Seen','Noisy · Unseen'],['方法','无噪声 · 已见','无噪声 · 未见','带噪声 · 已见','带噪声 · 未见']):
-  t(['Test object','Exchanges','Position error','100 ms forecast error'],['测试物体','抛接次数','位置误差','100 毫秒预测误差']);
- const rows=simulated?sim.map(([name,...pairs])=>[name,...pairs.map(fmt)]):
-  recordings.map(([,en,cn,score,pos,pred])=>[t(en,cn),score,pos.toFixed(2)+' cm',pred.toFixed(2)+' cm']);
+ if(condition==='training'){openFigure('drf_ppo_results');return}
+ const real=condition==='robot',benchmark=condition==='baselines';
+ const data=benchmark?sim:variants;
+ const heading=real
+  ? t(['Test object','Policy','Exchanges','Position error','100 ms forecast error'],['测试物体','策略','抛接次数','位置误差','100 毫秒预测误差'])
+  : t(['Method','Clean · Seen','Clean · Unseen','Noisy · Seen','Noisy · Unseen'],['方法','无噪声 · 已见','无噪声 · 未见','带噪声 · 已见','带噪声 · 未见']);
+ const rows=real
+  ? robot.flatMap(obj=>obj.scores.map(([score,pos,pred],i)=>[t(obj.en,obj.cn),variantName(i),score.toFixed(1),pos.toFixed(2)+' cm',pred===null?'–':pred.toFixed(2)+' cm']))
+  : data.map(([name,...pairs],i)=>[benchmark?name:variantName(i),...pairs.map(fmt)]);
  $('#columns').innerHTML='<tr>'+heading.map(v=>'<th scope="col">'+v+'</th>').join('')+'</tr>';
  $('#dataRows').innerHTML=rows.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
- const csv=simulated
-  ? [['method','observation','split','seeds','mean_exchanges','sd_exchanges'],
-    ...sim.flatMap(([name,...pairs])=>pairs.map(([avg,sd],i)=>
-      [name,i<2?'clean':'noisy',i%2?'held-out':'training',3,avg,sd]))]
-  : [['object','trials','mean_exchanges','position_error_cm','forecast_100ms_error_cm'],
-    ...recordings.map(([,name,,score,pos,pred])=>[name,10,score,pos,pred])];
+ const csv=real
+  ? [['object','policy','trials','mean_exchanges','position_error_cm','forecast_100ms_error_cm'],
+    ...robot.flatMap(obj=>obj.scores.map((values,i)=>[obj.en,variants[i][0],10,...values]))]
+  : [['method','observation','split','seeds','mean_exchanges','sd_exchanges'],
+    ...data.flatMap(([name,...pairs])=>pairs.map(([avg,sd],i)=>
+      [name,i<2?'clean':'noisy',i%2?'held-out':'training',3,avg,sd]))];
  const download=$('#measurements');
- download.download='DexJuggle-'+(simulated?'simulation':'real-world')+'.csv';
+ download.download='DexJuggle-'+(real?'real-world':benchmark?'simulation':'odwm')+'.csv';
  download.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv.map(row=>row.join(',')).join('\r\n')+'\r\n');
- $('#tableNote').textContent=simulated?t('Mean consecutive exchanges ± one standard deviation over three seeds. Training used six shapes. The other four were held out for testing.','连续抛接次数为三个随机种子的均值 ± 一个标准差。六种形状参与训练，另四种形状仅用于测试。'):
- t('Each exchange count is the mean of 10 trials. Errors measure the mean 3D distance from an offline flight reference, at the current time or 100 ms ahead. The policy never sees this reference.','每种物体的抛接次数为 10 次试验的均值。误差为当前或 100 毫秒后的三维位置与离线飞行参考轨迹之间的平均距离，策略无法访问该参考轨迹。');
- openModal('table',simulated?t('Simulation benchmark','仿真测试结果'):t('Real-world measurements','真机实验指标'));
+ $('#tableNote').textContent=real
+  ? t('Each mean covers 10 trials. Errors are mean 3D distances from an offline reference at the current time or 100 ms ahead. A dash indicates a policy without a trajectory forecast.','每个均值来自 10 次试验。误差为当前或 100 毫秒后的位置与离线参考轨迹之间的平均三维距离。横线表示该策略没有轨迹预测输出。')
+  : t('Mean consecutive exchanges ± one standard deviation across three seeds. Six shapes were used for training and four for testing. Each trial ends at the first drop, 35 exchanges or 30 seconds, whichever comes first.','连续抛接次数为三个随机种子的均值 ± 一个标准差。六种形状参与训练，另四种仅用于测试。首次掉落、达到 35 次抛接或满 30 秒时即结束试验。');
+ openModal('table',real?t('Real-world ablations','真机消融实验'):benchmark?t('Simulation benchmark','仿真基线对比'):t('World model ablations','世界模型消融实验'));
+ $('#tableView .scroll-table').scrollLeft=0;
 };
 
 // Keep the subtitle data inline so the player also works from a local file.
@@ -606,7 +718,6 @@ function language(){
   for(const [el,en,cn] of translations) el.innerHTML=t(en,cn);
   if(zh){
     $('.title').innerHTML='面向连续抛接的<br>双手灵巧操作学习';
-    $('.lede').innerHTML='同一个策略只在仿真中训练。在四种未见物体的 40 次真机试验中，平均<strong>连续抛接 14.25 次</strong>。';
   }
   $('#uni').href=t('https://www.hkust-gz.edu.cn/','https://www.hkust-gz.edu.cn/zh/');
   $('#uni img').src=t('assets/hkust-gz.png','assets/hkust-gz-zh.png');
@@ -623,7 +734,7 @@ function language(){
   label(seek,t('Video frame','视频帧'));
   label($('#edits'),t('Video version','视频版本'));
   label($('#closeModal'),t('Close','关闭'));
-  label($('.settings'),t('Evaluation setting','实验条件'));
+  label($('.settings'),t('Comparison','对比实验'));
   label($('#train'),t('Training objects','训练物体'));
   label($('#test'),t('Held-out objects','测试物体'));
   $('#trace').title=t('Show positions measured in the original camera frames','显示从原始真机录像实测的物体位置');
